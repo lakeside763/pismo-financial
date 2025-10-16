@@ -1,0 +1,43 @@
+# Git files
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Environment files (these should be set via docker-compose)
+.env
+.env.local
+
+# Test files and coverage
+*.test
+*.cover
+coverage.out
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Build artifacts
+main
+migrate
+*.exe
+
+# Node modules (if any)
+node_modules/
+
+# Docker files (not needed in container)
+Dockerfile
+docker-compose.yml
+.dockerignore

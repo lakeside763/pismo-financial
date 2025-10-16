@@ -1,0 +1,370 @@
+openapi: 3.0.0
+info:
+  title: Pismo Financial API
+  description: API for managing accounts and transactions in the Pismo financial system
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@pismo.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+- url: http://localhost:4500
+  description: Development server
+
+paths:
+  /accounts:
+    post:
+      summary: Create a new account
+      description: Creates a new account with the provided document number
+      operationId: createAccount
+      tags:
+      - Accounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+            examples:
+              valid_request:
+                summary: Valid account creation
+                value:
+                  document_number: "12345678901"
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+              examples:
+                success:
+                  summary: Successful account creation
+                  value:
+                    account_id: 1
+                    document_number: "12345678901"
+        '400':
+          description: Bad request - validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_document:
+                  summary: Invalid document number
+                  value:
+                    error: "document number must be exactly 11 digits"
+                duplicate_document:
+                  summary: Document already exists
+                  value:
+                    error: "account with document number 12345678901 already exists"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /accounts/{accountId}:
+    get:
+      summary: Get account by ID
+      description: Retrieves account information by account ID
+      operationId: getAccount
+      tags:
+      - Accounts
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        description: The account ID
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 1
+      responses:
+        '200':
+          description: Account found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+              examples:
+                success:
+                  summary: Account found
+                  value:
+                    account_id: 1
+                    document_number: "12345678901"
+        '400':
+          description: Invalid account ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_id:
+                  summary: Invalid account ID
+                  value:
+                    error: "account ID must be a valid number"
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                not_found:
+                  summary: Account not found
+                  value:
+                    error: "account with ID 999 not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions:
+    post:
+      summary: Create a new transaction
+      description: Creates a new transaction for an account
+      operationId: createTransaction
+      tags:
+      - Transactions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransactionRequest'
+            examples:
+              purchase:
+                summary: Purchase transaction
+                value:
+                  account_id: 1
+                  operation_type_id: 1
+                  amount: 123.45
+              payment:
+                summary: Payment transaction
+                value:
+                  account_id: 1
+                  operation_type_id: 4
+                  amount: 500.00
+      responses:
+        '201':
+          description: Transaction created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+              examples:
+                purchase_success:
+                  summary: Purchase transaction created
+                  value:
+                    transaction_id: 1
+                    account_id: 1
+                    operation_type_id: 1
+                    amount: -123.45
+                    created_at: "2025-10-16T10:00:00Z"
+                payment_success:
+                  summary: Payment transaction created
+                  value:
+                    transaction_id: 2
+                    account_id: 1
+                    operation_type_id: 4
+                    amount: 500.00
+                    created_at: "2025-10-16T10:05:00Z"
+        '400':
+          description: Bad request - validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_amount:
+                  summary: Invalid amount
+                  value:
+                    error: "amount must be a positive number, got: -100.00"
+                invalid_account:
+                  summary: Invalid account ID
+                  value:
+                    error: "account ID must be a positive number, got: 0"
+        '404':
+          description: Account or operation type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                account_not_found:
+                  summary: Account not found
+                  value:
+                    error: "account with ID 999 does not exist"
+                operation_not_found:
+                  summary: Operation type not found
+                  value:
+                    error: "failed to get operation type"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateAccountRequest:
+      type: object
+      required:
+      - document_number
+      properties:
+        document_number:
+          type: string
+          description: The account holder's document number
+          pattern: '^\d{11}$'
+          example: "12345678901"
+          minLength: 11
+          maxLength: 11
+      example:
+        document_number: "12345678901"
+
+    AccountResponse:
+      type: object
+      properties:
+        account_id:
+          type: integer
+          format: int64
+          description: Unique account identifier
+          example: 1
+        document_number:
+          type: string
+          description: The account holder's document number
+          example: "12345678901"
+      required:
+      - account_id
+      - document_number
+      example:
+        account_id: 1
+        document_number: "12345678901"
+
+    CreateTransactionRequest:
+      type: object
+      required:
+      - account_id
+      - operation_type_id
+      - amount
+      properties:
+        account_id:
+          type: integer
+          format: int64
+          description: The account ID for the transaction
+          minimum: 1
+          example: 1
+        operation_type_id:
+          type: integer
+          format: int64
+          description: |
+            The operation type ID:
+            - 1: PURCHASE (debit)
+            - 2: INSTALLMENT_PURCHASE (debit) 
+            - 3: WITHDRAWAL (debit)
+            - 4: PAYMENT (credit)
+          minimum: 1
+          maximum: 4
+          example: 1
+        amount:
+          type: number
+          format: double
+          description: Transaction amount (always positive, sign applied based on operation type)
+          minimum: 0.01
+          example: 123.45
+      example:
+        account_id: 1
+        operation_type_id: 1
+        amount: 123.45
+
+    TransactionResponse:
+      type: object
+      properties:
+        transaction_id:
+          type: integer
+          format: int64
+          description: Unique transaction identifier
+          example: 1
+        account_id:
+          type: integer
+          format: int64
+          description: The account ID for the transaction
+          example: 1
+        operation_type_id:
+          type: integer
+          format: int64
+          description: The operation type ID
+          example: 1
+        amount:
+          type: number
+          format: double
+          description: Transaction amount with sign applied (negative for debits, positive for credits)
+          example: -123.45
+        created_at:
+          type: string
+          format: date-time
+          description: Transaction creation timestamp
+          example: "2025-10-16T10:00:00Z"
+      required:
+      - transaction_id
+      - account_id
+      - operation_type_id
+      - amount
+      - created_at
+      example:
+        transaction_id: 1
+        account_id: 1
+        operation_type_id: 1
+        amount: -123.45
+        created_at: "2025-10-16T10:00:00Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message describing what went wrong
+          example: "validation failed"
+      required:
+      - error
+      example:
+        error: "validation failed"
+
+    OperationType:
+      type: object
+      properties:
+        operation_type_id:
+          type: integer
+          format: int64
+          description: Unique operation type identifier
+          example: 1
+        description:
+          type: string
+          description: Operation type description
+          example: "PURCHASE"
+        type:
+          type: string
+          description: Operation type (debit or credit)
+          enum:
+          - debit
+          - credit
+          example: "debit"
+      example:
+        operation_type_id: 1
+        description: "PURCHASE"
+        type: "debit"
+
+tags:
+- name: Accounts
+  description: Account management operations
+- name: Transactions
+  description: Transaction management operations
