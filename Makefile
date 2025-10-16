@@ -2,6 +2,9 @@
 
 .PHONY: help build up down test logs clean
 
+# Use modern docker compose (built into Docker Desktop)
+DOCKER_COMPOSE := docker compose
+
 # Default target
 help:
 	@echo "Available commands:"
@@ -12,39 +15,46 @@ help:
 	@echo "  make logs      - Show application logs"
 	@echo "  make clean     - Remove containers and volumes"
 	@echo "  make rebuild   - Clean build and start"
+	@echo "  make simple    - Start with simplified compose file"
 
 # Build Docker images
 build:
 	@echo "🔨 Building Docker images..."
-	docker-compose build
+	$(DOCKER_COMPOSE) build
 
 # Start the application
 up:
 	@echo "🚀 Starting Pismo Financial API..."
-	docker-compose up -d
-	@echo "✅ API running at http://localhost:4500"
-	@echo "📖 Swagger docs at http://localhost:4500/swagger/"
+	$(DOCKER_COMPOSE) up -d
+	@echo "✅ API running at http://localhost:4501"
+	@echo "📖 Swagger docs at http://localhost:4501/swagger/"
+
+# Start with simplified compose file
+simple:
+	@echo "🚀 Starting with simplified configuration..."
+	$(DOCKER_COMPOSE) -f docker-compose.simple.yml up -d
+	@echo "✅ API running at http://localhost:4501"
 
 # Stop the application
 down:
 	@echo "🛑 Stopping Pismo Financial API..."
-	docker-compose down
+	$(DOCKER_COMPOSE) down
 
 # Run integration tests
 test:
 	@echo "🧪 Running integration tests..."
-	docker-compose --profile test up --build pismo-test
-	docker-compose --profile test down
+	$(DOCKER_COMPOSE) --profile test up --build pismo-test
+	$(DOCKER_COMPOSE) --profile test down
 
 # Show logs
 logs:
 	@echo "📋 Showing application logs..."
-	docker-compose logs -f pismo-api
+	$(DOCKER_COMPOSE) logs -f pismo-api
 
 # Clean up everything
 clean:
 	@echo "🧹 Cleaning up Docker resources..."
-	docker-compose down -v
+	$(DOCKER_COMPOSE) down -v
 	docker system prune -f
 
 # Rebuild everything from scratch

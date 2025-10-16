@@ -23,11 +23,8 @@ run_migrations() {
     
     echo "🔄 Running migrations for $db_name..."
     
-    # Set environment variable for migration tool
-    export DATABASE_URL=$db_url
-    
-    # Run migrations
-    ./migrate up
+    # Run migrations using golang-migrate CLI
+    migrate -path ./migrations -database "$db_url" up
     
     if [ $? -eq 0 ]; then
         echo "✅ Migrations completed successfully for $db_name"

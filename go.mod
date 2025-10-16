@@ -1,6 +1,6 @@
 module github.com/lakeside763/pismo
 
-go 1.25.1
+go 1.21
 
 require github.com/sirupsen/logrus v1.9.3
 

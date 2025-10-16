@@ -19,20 +19,25 @@ COPY . .
 # Build the application
 RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main cmd/main.go
 
-# Build migration tool
-RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o migrate tools/db_migrate.go
-
 # Runtime stage
 FROM alpine:latest
 
 # Install ca-certificates for HTTPS calls and postgresql-client for migrations
 RUN apk --no-cache add ca-certificates postgresql-client
 
+# Install golang-migrate
+RUN apk add --no-cache curl && \
+    curl -L https://github.com/golang-migrate/migrate/releases/download/v4.17.0/migrate.linux-amd64.tar.gz | tar xvz && \
+    mv migrate /usr/local/bin/migrate && \
+    chmod +x /usr/local/bin/migrate
+
 WORKDIR /app
 
 # Copy binary from builder stage
 COPY --from=builder /app/main .
-COPY --from=builder /app/migrate .
+
+# Copy OpenAPI specification
+COPY openapi.yaml ./
 
 # Copy migration files
 COPY internal/infra/migrations/ ./migrations/
