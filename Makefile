@@ -26,8 +26,8 @@ build:
 up:
 	@echo "🚀 Starting Pismo Financial API..."
 	$(DOCKER_COMPOSE) up -d
-	@echo "✅ API running at http://localhost:4501"
-	@echo "📖 Swagger docs at http://localhost:4501/swagger/"
+	@echo "✅ API running at http://localhost:5400"
+	@echo "📖 Swagger docs at http://localhost:5400/swagger/"
 
 # Start with simplified compose file
 simple:

@@ -49,7 +49,7 @@ COPY scripts/ ./scripts/
 RUN chmod +x ./scripts/*.sh
 
 # Expose port
-EXPOSE 4500
+EXPOSE 5400
 
 # Add startup script
 COPY docker-entrypoint.sh ./

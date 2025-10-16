@@ -31,8 +31,8 @@ make up
 docker-compose up -d
 
 # The API will be available at:
-# http://localhost:4500
-# Swagger docs: http://localhost:4500/swagger/index.html#/
+# http://localhost:5400
+# Swagger docs: http://localhost:5400/swagger/index.html#/
 ```
 
 ### Docker Commands
@@ -71,7 +71,7 @@ cp .env.example .env
 # Edit .env with your database credentials
 DATABASE_URL=
 DATABASE_TEST_URL=
-PORT=4500
+PORT=5400
 ENV=development
 ```
 
@@ -107,14 +107,14 @@ go run cmd/main.go
 
 #### Create Account
 ```bash
-curl -X POST http://localhost:4500/accounts \
+curl -X POST http://localhost:5400/accounts \
   -H "Content-Type: application/json" \
   -d '{"document_number": "12345678901"}'
 ```
 
 #### Create Transaction
 ```bash
-curl -X POST http://localhost:4500/transactions \
+curl -X POST http://localhost:5400/transactions \
   -H "Content-Type: application/json" \
   -d '{
     "account_id": 1,
@@ -198,7 +198,7 @@ pismo/
 Environment variables:
 - `DATABASE_URL`: Main database connection string
 - `DATABASE_TEST_URL`: Test database connection string  
-- `PORT`: Server port (default: 4500)
+- `PORT`: Server port (default: 5400)
 - `ENV`: Environment (development/production)
 
 ## 📝 Validation Rules

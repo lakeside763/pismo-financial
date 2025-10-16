@@ -30,10 +30,10 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_USER: postgres
-      PORT: 4500
+      PORT: 5400
       ENV: development
     ports:
-      - "4501:4500"
+      - "5400:5400"
     depends_on:
       postgres:
         condition: service_healthy
